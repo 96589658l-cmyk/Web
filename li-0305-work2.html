@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>拾光 · 山间的早晨</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #101d18;
+      color: #eef1e7;
+      font: 15px system-ui, sans-serif;
+    }
+
+    main { width: min(100%, 960px); }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    h1 { margin: 0; font-size: 20px; letter-spacing: .15em; }
+    header span, output { color: #b8c7b7; font-variant-numeric: tabular-nums; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      background: #253c32;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    button {
+      padding: 9px 13px;
+      border: 1px solid #53695d;
+      border-radius: 7px;
+      background: #273c32;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .6; cursor: wait; }
+    input { flex: 1; min-width: 75px; accent-color: #b3cc9d; }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid #ecd3a0;
+      outline-offset: 4px;
+    }
+
+    p { color: #b8c7b7; font-size: 13px; line-height: 1.6; }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <h1>拾光 · 山间的早晨</h1>
+      <span>短片 · 12 秒</span>
+    </header>
+
+    <canvas id="scene" width="1280" height="720" role="img"
+      aria-label="太阳从山间升起，云雾缓缓掠过山谷">
+      山间日出短片
+    </canvas>
+
+    <div class="controls">
+      <button id="play" type="button">播放</button>
+      <input id="seek" type="range" min="0" max="12" value="0"
+        step=".01" aria-label="播放进度">
+      <output id="time">00:00 / 00:12</output>
+      <button id="save" type="button">导出视频</button>
+    </div>
+
+    <p id="status" role="status">
+      这是一段无声短片，可离线播放。导出视频约需 12 秒。
+    </p>
+  </main>
+
+  <script>
+    const $ = selector => document.querySelector(selector);
+    const canvas = $("#scene");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const W = canvas.width;
+    const H = canvas.height;
+    const duration = 12;
+
+    const play = $("#play");
+    const seek = $("#seek");
+    const time = $("#time");
+    const save = $("#save");
+    const status = $("#status");
+
+    let position = 0;
+    let started = 0;
+    let frame = 0;
+    let running = false;
+
+    function ease(value) {
+      const v = Math.max(0, Math.min(1, value));
+      return v * v * (3 - 2 * v);
+    }
+
+    function ridge(y, amplitude, frequency, phase, color, t) {
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+
+      for (let x = 0; x <= W; x += 5) {
+        const wave = amplitude * Math.sin(x * frequency + phase + t * .015);
+        const detail = amplitude * .32 * Math.sin(x * frequency * 2.7 + phase);
+        ctx.lineTo(x, y + wave + detail);
+      }
+
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function label(text, x, y, font, color, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    function draw(t) {
+      const dawn = ease(t / 8);
+      const sunX = 870 + 28 * dawn;
+      const sunY = 402 - 214 * dawn;
+
+      // 天空和日光
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#27493f");
+      sky.addColorStop(.42, "#7e9e86");
+      sky.addColorStop(.78, "#f1d2a0");
+      sky.addColorStop(1, "#f4dfb3");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      const light = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, 245);
+      light.addColorStop(0, "#ffdf9de6");
+      light.addColorStop(.32, "#ffd49780");
+      light.addColorStop(1, "#ffd49700");
+      ctx.fillStyle = light;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 62, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffe4ad";
+      ctx.fill();
+
+      // 缓缓飘动的云雾
+      for (let i = 0; i < 4; i++) {
+        const x = (240 + i * 370 + t * (12 + i * 2)) % 1580 - 160;
+        const y = 90 + i * 54;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1, .12);
+
+        const mist = ctx.createRadialGradient(0, 0, 0, 0, 0, 170);
+        mist.addColorStop(0, "#fff4d655");
+        mist.addColorStop(1, "#fff4d600");
+        ctx.fillStyle = mist;
+        ctx.fillRect(-170, -170, 340, 340);
+        ctx.restore();
+      }
+
+      // 从远到近绘制山脊
+      ridge(422, 66, .0062, 2.2, "#859983", t);
+      ridge(483, 70, .0052, 4.2, "#638273", t);
+      ridge(547, 48, .0075, 1.0, "#466858", t);
+      ridge(610, 57, .0050, 3.4, "#2f5345", t);
+      ridge(672, 40, .0070, 5.4, "#1c3a30", t);
+
+      const shade = ctx.createLinearGradient(0, 0, 820, 0);
+      shade.addColorStop(0, "#10291e88");
+      shade.addColorStop(1, "#10291e00");
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, W, H);
+
+      // 逐渐出现的字幕
+      const titleAlpha = ease((t - .5) / 1.5);
+      label("S H I G U A N G   /   0 1", 85, 101,
+        "19px Georgia", "#f8e6bb", titleAlpha);
+
+      ctx.save();
+      ctx.globalAlpha = titleAlpha;
+      ctx.fillStyle = "#e6d19d";
+      ctx.fillRect(87, 125, 49, 2);
+      ctx.restore();
+
+      label("山间的早晨", 82, 245,
+        "72px SimSun, serif", "#fff7df", titleAlpha);
+      label("慢一点，让喜欢的事慢慢发生。", 87, 306,
+        '24px "Microsoft YaHei", sans-serif', "#f5edd7", ease((t - 2) / 1.5));
+      label("拾光  /  留一点时间给喜欢的事", 86, 652,
+        '18px "Microsoft YaHei", sans-serif', "#edecd4", ease((t - 7) / 1.5));
+    }
+
+    function update(t) {
+      position = Math.min(duration, Math.max(0, t));
+      draw(position);
+      seek.value = position;
+      const seconds = String(Math.floor(position)).padStart(2, "0");
+      time.textContent = `00:${seconds} / 00:12`;
+    }
+
+    function pause() {
+      running = false;
+      cancelAnimationFrame(frame);
+      play.textContent = position >= duration ? "重播" : "播放";
+    }
+
+    function tick(now) {
+      update((now - started) / 1000);
+      if (position >= duration) {
+        pause();
+      } else {
+        frame = requestAnimationFrame(tick);
+      }
+    }
+
+    play.addEventListener("click", () => {
+      if (running) {
+        pause();
+        return;
+      }
+
+      if (position >= duration) update(0);
+      started = performance.now() - position * 1000;
+      running = true;
+      play.textContent = "暂停";
+      frame = requestAnimationFrame(tick);
+    });
+
+    seek.addEventListener("input", () => {
+      update(Number(seek.value));
+      if (running) {
+        started = performance.now() - position * 1000;
+      } else {
+        play.textContent = position >= duration ? "重播" : "播放";
+      }
+    });
+
+    async function record() {
+      const mimeType = [
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm"
+      ].find(type => MediaRecorder.isTypeSupported(type));
+
+      if (!mimeType) throw new Error("浏览器不支持 WebM 录制");
+
+      update(0);
+      const stream = canvas.captureStream(30);
+      const chunks = [];
+
+      try {
+        const recorder = new MediaRecorder(stream, {
+          mimeType,
+          videoBitsPerSecond: 3200000
+        });
+
+        const result = new Promise((resolve, reject) => {
+          recorder.ondataavailable = event => {
+            if (event.data.size > 0) chunks.push(event.data);
+          };
+          recorder.onerror = () => reject(new Error("录制失败"));
+          recorder.onstop = () => {
+            resolve(new Blob(chunks, { type: "video/webm" }));
+          };
+        });
+
+        recorder.start();
+        const start = performance.now();
+
+        function render(now) {
+          if (recorder.state !== "recording") return;
+          const t = (now - start) / 1000;
+          update(t);
+          if (t < duration) {
+            requestAnimationFrame(render);
+          } else {
+            recorder.stop();
+          }
+        }
+
+        requestAnimationFrame(render);
+        return await result;
+      } finally {
+        stream.getTracks().forEach(track => track.stop());
+      }
+    }
+
+    save.addEventListener("click", async () => {
+      pause();
+      play.disabled = seek.disabled = save.disabled = true;
+      status.textContent = "正在导出，请保持页面打开…";
+
+      try {
+        const url = URL.createObjectURL(await record());
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "shiguang.webm";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        status.textContent = "视频已导出，可在浏览器的下载记录中找到。";
+      } catch {
+        status.textContent = "此浏览器无法导出视频，请试试 Edge 或 Chrome。";
+      } finally {
+        play.disabled = seek.disabled = save.disabled = false;
+        pause();
+      }
+    });
+
+    update(0);
+  </script>
+</body>
+</html>
