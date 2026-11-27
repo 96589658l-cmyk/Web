@@ -1,0 +1,309 @@
+<html>
+<head>
+  <style>
+    body {
+      margin: 0;
+      padding: 35px 15px;
+      background-color: #FCE9C9;
+      text-align: center;
+      font-family: "Microsoft YaHei", sans-serif;
+      color: #65452e;
+      line-height: 1.8;
+    }
+
+    /* 除背景色外，其余属性保持题目给定值 */
+    .page {
+      display: inline-block;
+      background-color: #fff8ed;
+      box-shadow: 0 0 30px rgba(80, 58, 35, 0.25);
+      text-align: left;
+      max-width: 720px;
+    }
+
+    /* 并集选择器 */
+    h1, h2, h3, h4, h5, h6 {
+      color: #9b5725;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    .header {
+      padding: 30px;
+      background-color: #f7d69d;
+      text-align: center;
+      border-bottom: 3px solid #e9b767;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 29px;
+    }
+
+    .subtitle {
+      color: #875d37;
+      font-size: 15px;
+    }
+
+    .section {
+      padding: 20px 30px;
+      border-bottom: 1px dashed #e4c59b;
+    }
+
+    h2, h3 {
+      margin-top: 0;
+      margin-bottom: 14px;
+    }
+
+    p {
+      margin: 12px 0;
+      font-size: 15px;
+    }
+
+    /* ID 选择器：只强调重要提示段落 */
+    p#intro {
+      padding: 14px;
+      background-color: #ffedc5;
+      border-left: 5px solid #de9144;
+      color: #a14a20;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    /* 伪元素：段落首字 */
+    p::first-letter {
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #ad632c;
+    }
+
+    /* 伪元素：div 的第一行 */
+    div::first-line {
+      letter-spacing: 1px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #fffdf8;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 11px 8px;
+      border: 1px solid #dfbd8e;
+      text-align: center;
+    }
+
+    th {
+      background-color: #f5d9ab;
+      color: #784a24;
+    }
+
+    /* 链接的四种状态 */
+    a:link {
+      color: #a55329;
+      text-decoration: none;
+    }
+
+    a:visited {
+      color: #88608b;
+    }
+
+    a:hover {
+      color: #d16b24;
+      text-decoration: underline;
+    }
+
+    a:active {
+      color: #bd3636;
+    }
+
+    /* 后代选择器：表格内有实际链接 */
+    div table a {
+      font-weight: bold;
+      border-bottom: 1px dashed #d48e4c;
+      padding-bottom: 2px;
+    }
+
+    .links {
+      line-height: 2.5;
+    }
+
+    /* 带类名的链接 */
+    a.red {
+      color: #b94c3e;
+      font-weight: bold;
+    }
+
+    a.blue {
+      color: #367a9c;
+      font-weight: bold;
+    }
+
+    a.red:hover, a.blue:hover {
+      background-color: #fce9c9;
+      text-decoration: underline;
+    }
+
+    a.red:active, a.blue:active {
+      color: #834723;
+    }
+
+    .notice {
+      margin: 24px 30px;
+      padding: 20px;
+      background-color: #f8e6c8;
+      border: 1px solid #e5c18b;
+      border-radius: 10px;
+    }
+
+    .notice p {
+      font-size: 14px;
+    }
+
+    .footer {
+      padding: 0 25px 20px;
+      color: #8c6b4e;
+      text-align: center;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- ① 顶部标题区 -->
+    <div class="header">
+      <h1>亲子故事会 · Kids Story Time</h1>
+      <p class="subtitle">
+        小耳朵听故事，小眼睛看世界，大手牵着小手一起长大
+      </p>
+    </div>
+
+    <!-- ② 活动介绍区 -->
+    <div class="section">
+      <h2 id="intro">和故事里的小伙伴见个面吧</h2>
+
+      <p>
+        亲爱的小朋友们，森林里的小兔子寄来了一封邀请信！
+        它想请你和爸爸妈妈一起，坐上故事小火车，
+        去看看会唱歌的大树、爱分享的小熊，还有把月亮当饼干的小狐狸。
+      </p>
+
+      <p>
+        本次亲子故事会面向3至8岁的小朋友及家长。
+        我们会一起听绘本、学动物的声音、分角色讲故事，
+        再给故事画一个甜甜的结尾。
+        害羞也没有关系，先抱着喜欢的玩偶听一听，
+        等你准备好了，再和大家打招呼。
+      </p>
+
+      <p id="intro">
+        温馨提示：每位小朋友请由一位家长陪同，
+        记得带上水杯和一颗好奇的心。活动名额有限，请提前报名哦！
+      </p>
+    </div>
+
+    <!-- ③ 活动报名信息表格区 -->
+    <div class="section">
+      <h3>故事小火车 · 报名信息表</h3>
+
+      <table>
+        <tr>
+          <th>儿童昵称</th>
+          <th>年龄</th>
+          <th>陪同家长</th>
+          <th>喜欢的故事</th>
+          <th>活动安排</th>
+        </tr>
+        <tr>
+          <td>多多</td>
+          <td>5岁</td>
+          <td>妈妈</td>
+          <td>《猜猜我有多爱你》</td>
+          <td><a href="#schedule">查看安排</a></td>
+        </tr>
+        <tr>
+          <td>球球</td>
+          <td>4岁</td>
+          <td>爸爸</td>
+          <td>《好饿的毛毛虫》</td>
+          <td><a href="#schedule">查看安排</a></td>
+        </tr>
+        <tr>
+          <td>糖糖</td>
+          <td>6岁</td>
+          <td>妈妈</td>
+          <td>《小熊和最好的爸爸》</td>
+          <td><a href="#schedule">查看安排</a></td>
+        </tr>
+        <tr>
+          <td>豆豆</td>
+          <td>7岁</td>
+          <td>爸爸</td>
+          <td>《不一样的卡梅拉》</td>
+          <td><a href="#schedule">查看安排</a></td>
+        </tr>
+        <tr>
+          <td>朵朵</td>
+          <td>5岁</td>
+          <td>妈妈</td>
+          <td>《逃家小兔》</td>
+          <td><a href="#schedule">查看安排</a></td>
+        </tr>
+      </table>
+
+      <p>
+        每一个昵称都是故事小火车上的一张车票，
+        欢迎小朋友带着自己的奇思妙想来集合！
+      </p>
+    </div>
+
+    <!-- ④ 页面链接区 -->
+    <div class="section">
+      <h3>打开故事小信箱</h3>
+
+      <div class="links">
+        <a class="red"
+           href="https://hongchenwusdnu.github.io/bookstore/job4.html">
+          查看往期活动照片
+        </a>
+        <br>
+        <a class="blue" href="job3.html">
+          在线咨询活动详情
+        </a>
+      </div>
+    </div>
+
+    <!-- ⑤ 底部公告区 -->
+    <div class="notice">
+      <h3 id="schedule">故事屋的小公告</h3>
+
+      <p>
+        一、集合时间：本周六上午9:30—11:00。<br>
+        请提前10分钟到场，让我们一起给故事小火车热热身！
+      </p>
+
+      <p>
+        二、集合地点：校园图书馆一楼亲子阅读角。<br>
+        跟着小脚印指示牌走，就能找到暖暖的故事屋啦！
+      </p>
+
+      <p>
+        三、随身物品：水杯、纸巾和彩色画笔。<br>
+        也可以带上一个心爱的玩偶，让它陪你一起听故事。
+      </p>
+
+      <p>
+        四、友爱约定：轻声说话，轮流分享，爱护图书。<br>
+        如果小伙伴有些紧张，请送给他一个甜甜的微笑吧！
+      </p>
+    </div>
+
+    <div class="footer">
+      今天听一个故事，明天长出一双想象的翅膀。
+    </div>
+
+  </div>
+</body>
+</html>
